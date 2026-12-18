@@ -2,7 +2,6 @@ package jp.go.misakicity.service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
@@ -30,17 +29,17 @@ public class ArchiveService {
 	}
 
 	//指定された文書IDに一致する文書を探して返すメソッド
-	public Optional<ArchiveDocument> findById(String id) {
+	public ArchiveDocument findById(String id) {
 		// documents リストから要素を1件ずつ取り出して調べる処理
 		for (ArchiveDocument doc : documents) {
 			// 取り出した文書のIDと、探したい id が一致するか確認する
 			if (doc.getId().equals(id)) {
-				// 一致した文書をOptionalに包んで返す
-				return Optional.of(doc);
+				// 一致した文書を返す
+				return doc;
 			}
 		}
-		//最後まで見つからなかった場合、空のOptionalを返す
-		return Optional.empty();
+		//最後まで見つからなかった場合、nullを返す
+		return null;
 	}
 
 	// 検索ワード（String query）を受け取り、ヒットした文書一覧（List<ArchiveDocument>）を返すメソッドを定義する

@@ -1,8 +1,8 @@
 package jp.go.misakicity.controller;
 
 import java.util.List;
-import java.util.Optional;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,26 +26,39 @@ public class ArchiveController {
 	// GETリクエストのパス末尾を {id} として受け取る
 	@GetMapping("/{id}")
 	// URLパスの {id} 部分をメソッド引数の id にバインドする
-	public Optional<ArchiveDocument> getDocumentById(@PathVariable String id) {
-		//Service層にID検索をさせ、見つかった文書(ID)を返す
-		return archiveService.findById(id);
+	public ResponseEntity<ArchiveDocument> getDocumentById(@PathVariable String id) {
+		//Service層にID検索をさせ、見つかった文書(ID)を変数に代入
+		ArchiveDocument foundDoc = archiveService.findById(id);
+		
+		//文書があるかどうかの判定
+		//nullでなければ
+		if (foundDoc != null) {
+			//文書が見つかった場合、文書データを返す
+			return ResponseEntity.ok(foundDoc);
+		}
+		//nullだったら、404を返す
+		return ResponseEntity.notFound().build();
 	}
 
+	/* 指定された文書IDと到達レベルに応じた表示用本文を返すメソッド */
 	@GetMapping("/{id}/content")
-	public String getDocumentContent(
+	public ResponseEntity<String> getDocumentContent(
+			//URLパスの{id}を受け取る
 			@PathVariable String id,
 			// level を受け取る（指定がなければ 0 とみなす）
 			@RequestParam(defaultValue = "0") int level) {
-		//指定されたidで文書を探す
-		Optional<ArchiveDocument> docOpt = archiveService.findById(id);
+		//Servise層からIDに一致する文書を探す
+		ArchiveDocument foundDoc = archiveService.findById(id);
 
-		// 2. 文書が見つかった場合、levelに応じた本文をgetDisplayContentで取り出して返す
-		//    見つからなかった場合は、分かりやすいメッセージを返す（後でHTTPステータス404に整える）
-		if (docOpt.isPresent()) {
-			return docOpt.get().getDisplayContent(level);
+		// 文書が見つかった場合
+		if (foundDoc != null) {
+			//到達レベルに応じた本文を取得する
+			String content = foundDoc.getDisplayContent(level);
+			// HTTP 200 OK と一緒に本文文字列を返す
+			return ResponseEntity.ok(content);
 		}
-		//見つからなかった場合は、分かりやすいメッセージを返す（後でHTTPステータス404に整える）
-		return "指定された文書が見つかりません：" + id;
+		//見つからなかった場合は、HTTPステータス404を返す
+		return ResponseEntity.notFound().build();
 	}
 
 	// GET の /search パスメソッド
@@ -57,4 +70,5 @@ public class ArchiveController {
 		// Service に検索を任せて、見つかった文書一覧を返す
 		return archiveService.search(query);
 	}
+
 }
